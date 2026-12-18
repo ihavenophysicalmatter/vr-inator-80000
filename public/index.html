@@ -31,19 +31,18 @@ button:hover{background:#36577e}
 <h1>VR-INATOR 80000</h1>
 <p>3D Avatar Sandbox · Life Simulator</p>
 
-<h2>Species</h2>
-<select id="species">
-<option value="human">Human</option><option value="fox">Fox</option>
-<option value="wolf">Wolf</option><option value="cat">Cat</option>
-<option value="rabbit">Rabbit</option><option value="dragon">Dragon</option>
-</select>
-<label>Fur Color</label><input id="fur" type="color" value="#d98238">
-
 <h2>Body Customization</h2>
-<label>Height <span id="heightText">1.00</span></label><input id="height" type="range" min=".5" max="2" step=".01" value="1">
-<label>Build <span id="buildText">1.00</span></label><input id="build" type="range" min=".5" max="2" step=".01" value="1">
-<label>Head Size <span id="headText">1.00</span></label><input id="head" type="range" min=".6" max="1.8" step=".01" value="1">
-<label>Cartoon Belly <span id="bellyText">0</span></label><input id="belly" type="range" min="0" max="2.5" step=".01" value="0">
+<label>Height <span id="heightText">1.00</span></label>
+<input id="height" type="range" min=".5" max="2" step=".01" value="1">
+
+<label>Build <span id="buildText">1.00</span></label>
+<input id="build" type="range" min=".5" max="2" step=".01" value="1">
+
+<label>Head Size <span id="headText">1.00</span></label>
+<input id="head" type="range" min=".6" max="1.8" step=".01" value="1">
+
+<label>Fat <span id="bellyText">0</span></label>
+<input id="belly" type="range" min="0" max="2.5" step=".01" value="0">
 
 <h2>Appearance</h2>
 <label>Skin</label><input id="skin" type="color" value="#d99b73">
@@ -52,9 +51,11 @@ button:hover{background:#36577e}
 <label>Pants</label><input id="pants" type="color" value="#293b68">
 
 <h2>Wardrobe</h2>
-<label>Avatar Name</label><input id="wardrobeName" type="text" maxlength="30" placeholder="My character">
+<label>Avatar Name</label>
+<input id="wardrobeName" type="text" maxlength="30" placeholder="My character">
 <button onclick="saveWardrobeAvatar()">Save New Avatar</button>
-<label>Saved Avatars</label><select id="wardrobeList"></select>
+<label>Saved Avatars</label>
+<select id="wardrobeList"></select>
 <button onclick="loadWardrobeAvatar()">Load Selected</button>
 <button onclick="deleteWardrobeAvatar()">Delete Selected</button>
 
@@ -70,6 +71,7 @@ button:hover{background:#36577e}
 <div id="roomCodeDisplay" class="small">No room hosted.</div>
 <div id="multiplayerStatus" class="small">Not connected.</div>
 <div id="playerList" class="small">Players: 1</div>
+
 <h2>Inventory</h2>
 <p class="small">Your items and vehicles.</p>
 <div id="inventoryList" class="small">Compact Car × 1</div>
@@ -114,7 +116,7 @@ scene.fog=new THREE.Fog(0x8db9d4,90,230);
 const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.getElementById("game").appendChild(renderer.domElement);
@@ -124,7 +126,7 @@ scene.add(ambient);
 const sunlight=new THREE.DirectionalLight(0xffffff,2);
 sunlight.position.set(-30,60,35);
 sunlight.castShadow=true;
-sunlight.shadow.mapSize.set(2048,2048);
+sunlight.shadow.mapSize.set(1024,1024);
 scene.add(sunlight);
 
 function mat(color,roughness=.85){
@@ -141,25 +143,37 @@ tire:mat(0x17191d),car:mat(0xb52f38),metal:mat(0xb8c5ce)
 
 function box(parent,material,x,y,z,w,h,d){
 const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
-o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;
-parent.add(o);return o;
+o.position.set(x,y,z);
+o.castShadow=true;
+o.receiveShadow=true;
+parent.add(o);
+return o;
 }
 function sphereMesh(parent,material,x,y,z,sx,sy,sz){
 const o=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),material);
-o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;
-parent.add(o);return o;
+o.position.set(x,y,z);
+o.scale.set(sx,sy,sz);
+o.castShadow=true;
+parent.add(o);
+return o;
 }
 function cylinder(parent,material,x,y,z,r1,r2,h){
 const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),material);
-o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;
+o.position.set(x,y,z);
+o.castShadow=true;
+parent.add(o);
+return o;
 }
 
 // WORLD
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(250,250),M.grass);
-floor.rotation.x=-Math.PI/2;floor.position.y=-.05;floor.receiveShadow=true;
+floor.rotation.x=-Math.PI/2;
+floor.position.y=-.05;
+floor.receiveShadow=true;
 scene.add(floor);
 
-const roadGroup=new THREE.Group();scene.add(roadGroup);
+const roadGroup=new THREE.Group();
+scene.add(roadGroup);
 for(let i=-100;i<=100;i+=20){
 box(roadGroup,M.road,i,.015,0,7,.08,210);
 box(roadGroup,M.road,0,.015,i,210,.08,7);
@@ -225,8 +239,6 @@ const wall=type==="shop"?mat(0xd6dce3):mat(0xe1d6c5);
 const floorMat=type==="shop"?mat(0x777f88):mat(0x9c795b);
 
 interiorBox(floorMat,0,-.08,0,12,.16,12,false);
-
-// Room walls and ceiling.
 interiorBox(wall,0,2.5,-6,12,5,.25);
 interiorBox(wall,-6,2.5,0,.25,5,12);
 interiorBox(wall,6,2.5,0,.25,5,12);
@@ -234,7 +246,6 @@ interiorBox(wall,-3.3,2.5,6,5.4,5,.25);
 interiorBox(wall,3.3,2.5,6,5.4,5,.25);
 interiorBox(mat(0xf2eee6),0,5.1,0,12,.2,12,false);
 
-// Door frame.
 const frameMat=mat(0x52351f);
 const trimMat=mat(0xc69a5b);
 interiorBox(frameMat,-.78,1.15,5.82,.16,2.3,.3,false);
@@ -242,7 +253,6 @@ interiorBox(frameMat,.78,1.15,5.82,.16,2.3,.3,false);
 interiorBox(frameMat,0,2.3,5.82,1.72,.16,.3,false);
 interiorBox(trimMat,0,.08,5.82,1.5,.12,.34,false);
 
-// Door hinged to one side, opened into the room.
 const doorGroup=new THREE.Group();
 doorGroup.position.set(-.69,0,5.82);
 doorGroup.rotation.y=-Math.PI/2;
@@ -251,76 +261,56 @@ box(doorGroup,M.door,.65,1.05,0,1.3,2.1,.12);
 box(doorGroup,trimMat,.65,1.05,.071,1.12,1.9,.025);
 sphereMesh(doorGroup,trimMat,1.12,1.05,.11,.055,.055,.055);
 
-// Windows.
 for(const x of [-3.5,3.5]){
 interiorBox(M.glass,x,2.7,-5.83,1.8,1.5,.08,false);
 }
 
-// HOUSE
 if(type==="house"){
 interiorBox(M.sofa,-3,.45,-1,3,.8,1.1,true,"sit");
 interiorBox(M.sofa,-3,.95,-1.45,3,.9,.2,true);
 interiorBox(M.sofa,-3,1.02,-.45,3,.18,1,true);
-
 interiorBox(M.table,0,.55,-1,2,.15,1.2,true);
 for(const x of [-.8,.8])for(const z of [-.4,.4]){
 interiorBox(M.table,x,.25,-1+z,.12,.5,.12,true);
 }
-
 interiorBox(M.bed,3,.4,-3,2.6,.5,3.2,true,"lie");
 interiorBox(M.white,3,.72,-3,2.5,.12,3.1,true);
 interiorBox(M.white,3,.95,-4.1,2.3,.35,.65,true);
-
 interiorBox(M.table,-4,1.5,3,.16,2.5,.16,true);
 sphereMesh(interiorGroup,mat(0xffe8a9),-4,2.8,3,.35,.3,.35);
 
-// HOTEL LOBBY
 }else if(type==="city"){
 const lobbyWall=mat(0x526477);
 const elevator=mat(0x8799a9);
 const elevatorDark=mat(0x263747);
 const sign=mat(0x244e70);
 
-// Elevator surround.
 interiorBox(lobbyWall,-2.6,1.7,-5.72,2.5,3.4,.35,false);
 interiorBox(lobbyWall,2.6,1.7,-5.72,2.5,3.4,.35,false);
 interiorBox(elevator,0,3.35,-5.72,2.7,.3,.35,false);
-
-// Elevator back and doors.
 interiorBox(elevatorDark,0,1.5,-5.48,2.25,2.9,.12,false);
 interiorBox(elevator,-.55,1.5,-5.38,1.05,2.8,.08,false);
 interiorBox(elevator,.55,1.5,-5.38,1.05,2.8,.08,false);
-
-// Elevator door center seam and call panel.
 interiorBox(mat(0x182c3c),0,1.5,-5.31,.035,2.7,.025,false);
 interiorBox(sign,1.75,1.5,-5.35,.45,.9,.12,false);
 for(let y=1.2;y<=1.8;y+=.3){
 sphereMesh(interiorGroup,mat(0x73d8ff),1.75,y,-5.26,.055,.055,.035);
 }
-
-// Floor directory.
 interiorBox(sign,4,1.8,-2,1.4,2.3,.12,false);
 interiorBox(mat(0x73d8ff),4,2.55,-1.92,1,.08,.04,false);
 for(let y=2.2;y>=1.2;y-=.25){
 interiorBox(mat(0xdce8f0),4,y,-1.91,.75,.035,.035,false);
 }
-
-// Lobby seating and table.
 interiorBox(M.sofa,-3,.4,1,2.5,.7,.8,true,"sit");
 interiorBox(M.sofa,-3,.8,.65,2.5,.2,.18,true);
 interiorBox(M.table,1,.5,1,1.5,.12,1,true);
-
-// Reception desk.
 interiorBox(mat(0x6a8295),3,.55,3,3,.9,1.1,true);
 interiorBox(mat(0x9eb4c2),3,1.03,3,3,.1,1.1,true);
 
-// Stairs are decorative and kept clear of the main walking path.
 const stairMat=mat(0x9aa7b2);
 for(let i=0;i<7;i++){
 interiorBox(stairMat,-4.7,.12+i*.19,3.7-i*.43,1.7,.15,.7,true);
 }
-
-// Shop
 }else{
 interiorBox(M.table,0,.65,-2,5,1.2,1,true);
 interiorBox(M.white,0,1.3,-2,5,.12,1.1,true);
@@ -351,7 +341,6 @@ const height=type==="city"?18+Math.random()*15:4;
 const colors=[0xc5b6a0,0xb5b9bf,0xd1c4a9,0xc6a78c,0xaaa2a0];
 const bm=mat(colors[Math.floor(Math.random()*colors.length)]);
 
-// Building shell and doorway opening.
 box(group,bm,-2.25,height/2,-3,1.5,height,.25);
 box(group,bm,2.25,height/2,-3,1.5,height,.25);
 box(group,bm,0,height/2,-3,3,height,.25);
@@ -379,7 +368,6 @@ const floorCount=Math.floor(height/3.5);
 for(let floorIndex=1;floorIndex<=floorCount;floorIndex++){
 const y=floorIndex*3.5;
 box(group,floorBand,0,y,0,6.35,.18,6.35);
-
 for(const sideZ of [-1,1]){
 for(const xx of [-1.5,1.5]){
 box(group,windowFrame,xx,y+1.65,sideZ*3.14,1.15,1.85,.08);
@@ -404,7 +392,6 @@ box(group,M.glass,xx,2.3,3.14,.9,1.1,.05);
 }
 }
 
-// Exterior door.
 box(group,M.door,0,1.05,3.08,1.3,2.1,.12);
 box(group,mat(0xd9b35b),.45,1.05,3.16,.07,.07,.07);
 box(group,mat(0x4c3322),-.75,1.05,3.12,.12,2.25,.2);
@@ -413,7 +400,6 @@ box(group,mat(0x4c3322),0,2.18,3.12,1.55,.12,.2);
 
 if(type==="shop")box(group,mat(0x24628d),0,height-.5,3.18,5,.7,.15);
 
-// Wall collision.
 for(const [xx,zz,ww,dd] of [
 [-2.25,-3,1.5,.25],[2.25,-3,1.5,.25],[0,-3,3,.25],
 [-2.25,3,1.5,.25],[2.25,3,1.5,.25],
@@ -427,7 +413,6 @@ entrances.push({x:x+front.x,z:z+front.z,type,group,face,height});
 return group;
 }
 
-// City building placement.
 for(let x=-100;x<100;x+=20){
 for(let z=-100;z<100;z+=20){
 const roll=Math.random();
@@ -436,7 +421,7 @@ createBuilding(x+10,z+10,type,0);
 }
 }
 
-// Trees.
+// TREES
 function createTree(x,z){
 cylinder(scene,M.trunk,x,1.1,z,.2,.28,2.2);
 sphereMesh(scene,M.tree,x,2.7,z,1.1,1.3,1.1);
@@ -452,8 +437,7 @@ createInterior("house");
 // AVATAR
 const mats={
 skin:mat("#d99b73"),hair:mat("#38251f"),shirt:mat("#367fc4"),
-pants:mat("#293b68"),shoe:mat("#252936"),eye:mat("#26364c"),
-fur:mat("#d98238"),innerEar:mat("#f3a6a6"),nose:mat("#29202a")
+pants:mat("#293b68"),shoe:mat("#252936"),eye:mat("#26364c")
 };
 const avatar=new THREE.Group();
 scene.add(avatar);
@@ -499,73 +483,13 @@ sphere("handL",mats.skin,-.43,1.17,0,.09,.11,.09);
 sphere("handR",mats.skin,.43,1.17,0,.09,.11,.09);
 sphere("belly",mats.skin,0,1.38,.17,.01,.01,.01);
 
-const furry=new THREE.Group();
-avatar.add(furry);
-
-function furrySphere(material,x,y,z,sx,sy,sz){
-return sphereMesh(furry,material,x,y,z,sx,sy,sz);
-}
-function furryCone(material,x,y,z,sx,sy,sz,rotation){
-const o=new THREE.Mesh(new THREE.ConeGeometry(1,1,24),material);
-o.position.set(x,y,z);
-o.scale.set(sx,sy,sz);
-o.rotation.z=rotation;
-o.castShadow=true;
-furry.add(o);
-return o;
-}
-
-furrySphere(mats.fur,0,2.22,.005,.265,.33,.25);
-const muzzle=furrySphere(mats.fur,0,2.13,.22,.13,.09,.13);
-furrySphere(mats.nose,0,2.15,.345,.045,.035,.025);
-const leftEar=furryCone(mats.fur,-.16,2.59,0,.1,.38,.1,-.18);
-const rightEar=furryCone(mats.fur,.16,2.59,0,.1,.38,.1,.18);
-const leftInner=furrySphere(mats.innerEar,-.16,2.59,.075,.045,.18,.025);
-const rightInner=furrySphere(mats.innerEar,.16,2.59,.075,.045,.18,.025);
-
-const tailCurve=new THREE.CatmullRomCurve3([
-new THREE.Vector3(0,1.05,-.12),new THREE.Vector3(0,1.12,-.48),
-new THREE.Vector3(.08,1.38,-.75),new THREE.Vector3(.12,1.65,-.82)
-]);
-const tail=new THREE.Mesh(new THREE.TubeGeometry(tailCurve,32,.13,12,false),mats.fur);
-tail.castShadow=true;
-furry.add(tail);
-
 // CUSTOMIZATION
 const defaults={
 height:1,build:1,head:1,belly:0,
 skin:"#d99b73",hair:"#38251f",shirt:"#367fc4",
-pants:"#293b68",species:"human",fur:"#d98238"
+pants:"#293b68"
 };
 const settings={...defaults};
-
-function updateSpecies(){
-const species=settings.species;
-const furryMode=species!=="human";
-furry.visible=furryMode;
-parts.haircap.visible=!furryMode;
-parts.hairback.visible=!furryMode;
-parts.nose.visible=!furryMode;
-mats.fur.color.set(settings.fur);
-
-let eh=.38,ew=.1,ms=.13,ts=1;
-if(species==="fox"){eh=.42;ew=.11;ms=.15;ts=1.3}
-if(species==="wolf"){eh=.34;ew=.12;ms=.17;ts=1.1}
-if(species==="cat"){eh=.3;ew=.12;ms=.1;ts=1.2}
-if(species==="rabbit"){eh=.75;ew=.09;ms=.1;ts=.65}
-if(species==="dragon"){eh=.25;ew=.16;ms=.16;ts=1.5}
-
-leftEar.scale.set(ew,eh,ew);
-rightEar.scale.set(ew,eh,ew);
-leftEar.position.y=2.48+eh*.3;
-rightEar.position.y=2.48+eh*.3;
-leftInner.scale.set(.045,eh*.48,.025);
-rightInner.scale.set(.045,eh*.48,.025);
-leftInner.position.y=2.48+eh*.3;
-rightInner.position.y=2.48+eh*.3;
-muzzle.scale.set(ms,.09,ms);
-tail.scale.setScalar(ts);
-}
 
 function updateAvatar(){
 mats.skin.color.set(settings.skin);
@@ -593,10 +517,11 @@ parts.handR.position.x=.43*b;
 parts.belly.scale.set(.28+belly*.23,.22+belly*.2,.18+belly*.16);
 parts.belly.position.set(0,1.38,.17+belly*.07);
 parts.belly.visible=belly>.02;
-updateSpecies();
 }
 
-function statusText(t){document.getElementById("status").textContent=t}
+function statusText(t){
+document.getElementById("status").textContent=t;
+}
 
 function syncMenu(){
 for(const id of ["height","build","head","belly","skin","hair","shirt","pants"]){
@@ -604,8 +529,6 @@ document.getElementById(id).value=settings[id];
 const t=document.getElementById(id+"Text");
 if(t)t.textContent=Number(settings[id]).toFixed(2);
 }
-document.getElementById("species").value=settings.species;
-document.getElementById("fur").value=settings.fur;
 updateAvatar();
 }
 
@@ -616,16 +539,12 @@ document.getElementById(id+"Text").textContent=Number(e.target.value).toFixed(2)
 updateAvatar();
 });
 }
-for(const id of ["skin","hair","shirt","pants","fur"]){
+for(const id of ["skin","hair","shirt","pants"]){
 document.getElementById(id).addEventListener("input",e=>{
 settings[id]=e.target.value;
 updateAvatar();
 });
 }
-document.getElementById("species").addEventListener("change",e=>{
-settings.species=e.target.value;
-updateAvatar();
-});
 
 window.saveAvatar=()=>{
 localStorage.setItem("vrinatorAvatar",JSON.stringify(settings));
@@ -646,7 +565,7 @@ syncMenu();
 statusText("Avatar reset!");
 };
 window.randomColors=()=>{
-for(const id of ["skin","hair","shirt","pants","fur"])
+for(const id of ["skin","hair","shirt","pants"])
 settings[id]="#"+Math.floor(Math.random()*16777215).toString(16).padStart(6,"0");
 syncMenu();
 statusText("Random colors!");
@@ -827,7 +746,6 @@ statusText("Sitting down. Press X to stand.");
 }else{
 lying=true;
 sitting=false;
-// Turn the avatar sideways onto the bed.
 avatar.position.set(interiorOrigin.x+4.05,floorHeight()+.48,interiorOrigin.z-3);
 avatar.rotation.z=Math.PI/2;
 statusText("Lying down. Press X to get up.");
@@ -984,7 +902,6 @@ rightLegPivot.rotation.x=THREE.MathUtils.damp(rightLegPivot.rotation.x,-legSwing
 leftArmPivot.rotation.x=THREE.MathUtils.damp(leftArmPivot.rotation.x,-armSwing,12,dt);
 rightArmPivot.rotation.x=THREE.MathUtils.damp(rightArmPivot.rotation.x,armSwing,12,dt);
 
-// Restore normal body positions before applying a pose.
 parts.torso.position.y=1.42+bob;
 parts.head.position.y=2.22+bob;
 parts.haircap.position.y=2.39+bob;
@@ -1004,7 +921,6 @@ parts.hips.position.y=.87;
 
 leftLegPivot.rotation.x=THREE.MathUtils.damp(leftLegPivot.rotation.x,-1.05,14,dt);
 rightLegPivot.rotation.x=THREE.MathUtils.damp(rightLegPivot.rotation.x,-1.05,14,dt);
-
 leftArmPivot.rotation.x=THREE.MathUtils.damp(leftArmPivot.rotation.x,-.35,12,dt);
 rightArmPivot.rotation.x=THREE.MathUtils.damp(rightArmPivot.rotation.x,-.35,12,dt);
 
@@ -1075,11 +991,22 @@ distance=7;
 yaw=0;
 };
 
-// CAMERA COLLISION
+// CAMERA COLLISION OPTIMIZATION
 const cameraRaycaster=new THREE.Raycaster();
 const cameraDirection=new THREE.Vector3();
+let cameraCheckTimer=0;
+let cachedCameraDistance=7;
+let cameraObjects=[];
 
-function updateCamera(focus){
+function refreshCameraObjects(){
+cameraObjects=scene.children.filter(o=>{
+if(o===avatar||o===floor)return false;
+if(o===interiorGroup&&!inside)return false;
+return o.visible;
+});
+}
+
+function updateCamera(focus,dt){
 const target=focus.clone().add(new THREE.Vector3(0,1.25,0));
 const cameraYaw=(vehicle?vehicle.rotation.y:yaw)+cameraOffset;
 const horizontal=Math.cos(pitch)*distance;
@@ -1094,17 +1021,18 @@ cameraDirection.copy(desired).sub(target);
 const desiredDistance=cameraDirection.length();
 cameraDirection.normalize();
 
+cameraCheckTimer-=dt;
+
+// Expensive recursive raycasting happens only 4 times per second.
+if(cameraCheckTimer<=0){
+cameraCheckTimer=.25;
+refreshCameraObjects();
+
 cameraRaycaster.set(target,cameraDirection);
 cameraRaycaster.near=.25;
 cameraRaycaster.far=desiredDistance;
 
-const objects=scene.children.filter(o=>{
-if(o===avatar||o===floor)return false;
-if(o===interiorGroup&&!inside)return false;
-return o.visible;
-});
-
-const hits=cameraRaycaster.intersectObjects(objects,true);
+const hits=cameraRaycaster.intersectObjects(cameraObjects,true);
 let safeDistance=desiredDistance;
 
 for(const hit of hits){
@@ -1113,8 +1041,14 @@ safeDistance=Math.max(.55,hit.distance-.28);
 break;
 }
 }
+cachedCameraDistance=safeDistance;
+}
 
-camera.position.copy(target).addScaledVector(cameraDirection,safeDistance);
+// Smooth the camera distance between collision checks.
+const wanted=Math.min(desiredDistance,cachedCameraDistance);
+cachedCameraDistance=THREE.MathUtils.damp(cachedCameraDistance,wanted,12,dt);
+
+camera.position.copy(target).addScaledVector(cameraDirection,Math.min(desiredDistance,cachedCameraDistance));
 camera.lookAt(target);
 }
 
@@ -1129,7 +1063,6 @@ ambient.intensity=isNight?.45:2;
 statusText(isNight?"Night time!":"Day time!");
 };
 window.toggleTime=()=>setTime(isNight?"day":"night");
-
 
 // MULTIPLAYER — HOSTED WEBSOCKET ROOM SYSTEM
 let socket=null;
@@ -1175,10 +1108,9 @@ scene.add(group);
 const bodyMat=mat(0x367fc4);
 const skinMat=mat(0xd99b73);
 const pantsMat=mat(0x293b68);
-const furMat=mat(0xd98238);
 
 function remoteSphere(material,x,y,z,sx,sy,sz){
-const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),material);
+const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),material);
 mesh.position.set(x,y,z);
 mesh.scale.set(sx,sy,sz);
 mesh.castShadow=true;
@@ -1194,35 +1126,41 @@ remoteSphere(pantsMat,.16,.58,0,.105,.35,.105);
 remoteSphere(bodyMat,-.43,1.42,0,.11,.35,.11);
 remoteSphere(bodyMat,.43,1.42,0,.11,.35,.11);
 const belly=remoteSphere(skinMat,0,1.38,.17,.01,.01,.01);
-const ears=[
-remoteSphere(furMat,-.16,2.55,0,.09,.25,.09),
-remoteSphere(furMat,.16,2.55,0,.09,.25,.09)
-];
 
 const labelCanvas=document.createElement("canvas");
-labelCanvas.width=512;labelCanvas.height=128;
+labelCanvas.width=512;
+labelCanvas.height=128;
 const ctx=labelCanvas.getContext("2d");
 const labelTexture=new THREE.CanvasTexture(labelCanvas);
 
 function updateLabel(name){
 ctx.clearRect(0,0,512,128);
 ctx.fillStyle="rgba(10,20,35,.8)";
-ctx.beginPath();ctx.roundRect(20,15,472,98,25);ctx.fill();
-ctx.fillStyle="white";ctx.font="bold 42px Arial";
-ctx.textAlign="center";ctx.textBaseline="middle";
+ctx.beginPath();
+ctx.roundRect(20,15,472,98,25);
+ctx.fill();
+ctx.fillStyle="white";
+ctx.font="bold 42px Arial";
+ctx.textAlign="center";
+ctx.textBaseline="middle";
 ctx.fillText(name.slice(0,20),256,65);
 labelTexture.needsUpdate=true;
 }
 
-const labelMaterial=new THREE.SpriteMaterial({map:labelTexture,transparent:true,depthTest:false});
+const labelMaterial=new THREE.SpriteMaterial({
+map:labelTexture,transparent:true,depthTest:false
+});
 const label=new THREE.Sprite(labelMaterial);
-label.scale.set(2.5,.63,1);label.position.y=3.05;group.add(label);
+label.scale.set(2.5,.63,1);
+label.position.y=3.05;
+group.add(label);
 
 const player={
-group,bodyMat,skinMat,pantsMat,furMat,torso,head,belly,ears,
-label,updateLabel,target:new THREE.Vector3(),targetRotation:0,
-settings:null,name:"Player"
+group,bodyMat,skinMat,pantsMat,torso,head,belly,
+label,updateLabel,target:new THREE.Vector3(),
+targetRotation:0,settings:null,name:""
 };
+
 remotePlayers.set(id,player);
 updatePlayerCount();
 return player;
@@ -1231,32 +1169,46 @@ return player;
 function updateRemotePlayer(data){
 if(!data||!data.id)return;
 const player=createRemotePlayer(data.id);
-player.name=data.name||"Player";
+
+const newName=data.name||"Player";
+if(player.name!==newName){
+player.name=newName;
 player.updateLabel(player.name);
-player.target.set(Number(data.x)||0,Number(data.y)||0,Number(data.z)||0);
+}
+
+player.target.set(
+Number(data.x)||0,
+Number(data.y)||0,
+Number(data.z)||0
+);
 player.targetRotation=Number(data.rotation)||0;
+
 const s=data.settings||{};
 player.settings=s;
+
 if(s.shirt)player.bodyMat.color.set(s.shirt);
 if(s.skin)player.skinMat.color.set(s.skin);
 if(s.pants)player.pantsMat.color.set(s.pants);
-if(s.fur)player.furMat.color.set(s.fur);
-const furry=s.species&&s.species!=="human";
-player.head.material=furry?player.furMat:player.skinMat;
-player.ears.forEach(e=>e.visible=furry);
+
 const height=Number(s.height)||1;
 const build=Number(s.build)||1;
 const headSize=Number(s.head)||1;
 const bellySize=Number(s.belly)||0;
+
 player.group.scale.set(build,height,build);
 player.head.scale.set(.25*headSize,.31*headSize,.23*headSize);
-player.belly.scale.set(.28+bellySize*.23,.22+bellySize*.2,.18+bellySize*.16);
+player.belly.scale.set(
+.28+bellySize*.23,
+.22+bellySize*.2,
+.18+bellySize*.16
+);
 player.belly.visible=bellySize>.02;
 }
 
 function removeRemotePlayer(id){
 const player=remotePlayers.get(id);
 if(!player)return;
+
 scene.remove(player.group);
 player.group.traverse(o=>{
 if(o.geometry)o.geometry.dispose();
@@ -1282,13 +1234,16 @@ sendMessage({type:"state",...getNetworkState()});
 
 function connectSocket(action,code=""){
 if(socket)return statusText("Leave your current room first.");
+
 if(!/^https?:$/.test(location.protocol)){
 multiplayerStatus("Open this game from its hosted website to use multiplayer.");
 return;
 }
+
 intentionalDisconnect=false;
 roomRole=action;
 multiplayerStatus("Connecting to multiplayer server...");
+
 const wsProtocol=location.protocol==="https:"?"wss:":"ws:";
 socket=new WebSocket(wsProtocol+"//"+location.host+"/ws");
 const activeSocket=socket;
@@ -1296,40 +1251,52 @@ const activeSocket=socket;
 activeSocket.addEventListener("open",()=>{
 if(activeSocket!==socket)return;
 multiplayerStatus("Connected to server. "+(action==="host"?"Creating room...":"Joining room..."));
-activeSocket.send(JSON.stringify(action==="host"?{type:"host",name:getPlayerName()}:{type:"join",code:code,name:getPlayerName()}));
+activeSocket.send(JSON.stringify(
+action==="host"
+?{type:"host",name:getPlayerName()}
+:{type:"join",code:code,name:getPlayerName()}
+));
 });
 
 activeSocket.addEventListener("message",event=>{
 if(activeSocket!==socket)return;
 let data;
-try{data=JSON.parse(event.data);}catch(e){return;}
+try{data=JSON.parse(event.data)}catch(e){return}
+
 if(data.type==="hosted"){
 roomCode=data.code;
 document.getElementById("roomCodeDisplay").textContent="Your room code: "+roomCode;
 document.getElementById("roomCodeInput").value=roomCode;
 multiplayerStatus("Room ready! Waiting for players.");
 statusText("Multiplayer room created!");
+
 }else if(data.type==="joined"){
 roomCode=data.code;
 document.getElementById("roomCodeDisplay").textContent="Joined room: "+roomCode;
 multiplayerStatus("Joined room! Players: "+data.count);
 (data.players||[]).forEach(updateRemotePlayer);
 sendCurrentState();
+
 }else if(data.type==="player-joined"){
 multiplayerStatus((data.name||"A player")+" joined!");
+
 }else if(data.type==="state"){
 updateRemotePlayer(data);
+
 }else if(data.type==="leave"){
 removeRemotePlayer(data.id);
+
 }else if(data.type==="error"){
 multiplayerStatus(data.message||"Multiplayer server error.");
+
 }else if(data.type==="count"){
 updatePlayerCount();
 }
 });
 
 activeSocket.addEventListener("error",()=>{
-if(activeSocket===socket)multiplayerStatus("Couldn't reach the multiplayer server.");
+if(activeSocket===socket)
+multiplayerStatus("Couldn't reach the multiplayer server.");
 });
 
 activeSocket.addEventListener("close",()=>{
@@ -1339,7 +1306,8 @@ for(const id of [...remotePlayers.keys()])removeRemotePlayer(id);
 roomRole=null;
 roomCode="";
 document.getElementById("roomCodeDisplay").textContent="No room hosted.";
-if(!intentionalDisconnect)multiplayerStatus("Disconnected from multiplayer server.");
+if(!intentionalDisconnect)
+multiplayerStatus("Disconnected from multiplayer server.");
 updatePlayerCount();
 });
 }
@@ -1360,9 +1328,12 @@ window.copyRoomCode=()=>{
 const code=roomCode;
 if(!socket||!code)return statusText("Host a room first!");
 if(navigator.clipboard&&navigator.clipboard.writeText){
-navigator.clipboard.writeText(code).then(()=>statusText("Room code copied!"))
+navigator.clipboard.writeText(code)
+.then(()=>statusText("Room code copied!"))
 .catch(()=>statusText("Could not copy room code."));
-}else statusText("Copy the room code from the display.");
+}else{
+statusText("Copy the room code from the display.");
+}
 };
 
 window.leaveRoom=()=>{
@@ -1371,9 +1342,10 @@ intentionalDisconnect=true;
 sendMessage({type:"leave"});
 const oldSocket=socket;
 socket=null;
-try{oldSocket.close();}catch(e){}
+try{oldSocket.close()}catch(e){}
 for(const id of [...remotePlayers.keys()])removeRemotePlayer(id);
-roomRole=null;roomCode="";
+roomRole=null;
+roomCode="";
 document.getElementById("roomCodeDisplay").textContent="No room hosted.";
 multiplayerStatus("Not connected.");
 updatePlayerCount();
@@ -1383,7 +1355,9 @@ statusText("You left the multiplayer room.");
 function updateRemotePlayers(dt){
 for(const player of remotePlayers.values()){
 player.group.position.lerp(player.target,Math.min(1,dt*12));
-player.group.rotation.y=THREE.MathUtils.damp(player.group.rotation.y,player.targetRotation,10,dt);
+player.group.rotation.y=THREE.MathUtils.damp(
+player.group.rotation.y,player.targetRotation,10,dt
+);
 }
 }
 
@@ -1431,8 +1405,6 @@ let mx=0,mz=0;
 
 if(keys.w){mx+=forward.x;mz+=forward.z}
 if(keys.s){mx-=forward.x;mz-=forward.z}
-
-// A = left, D = right.
 if(keys.a){mx+=right.x;mz+=right.z}
 if(keys.d){mx-=right.x;mz-=right.z}
 
@@ -1468,7 +1440,6 @@ movePlayer(mx*speed,mz*speed);
 }
 }
 
-// JUMPING AND LANDING — works indoors and outdoors.
 if(!grounded&&!vehicle&&!sitting&&!lying){
 verticalVelocity-=gravity*dt;
 avatar.position.y+=verticalVelocity*dt;
@@ -1482,7 +1453,6 @@ landingTimer=.2;
 }
 }
 
-// Keep the player on the current floor when grounded.
 if(grounded&&!vehicle&&!sitting&&!lying){
 avatar.position.y=floorHeight();
 }
@@ -1520,9 +1490,9 @@ prompt.style.display="none";
 
 multiplayerTick(dt);
 updateRemotePlayers(dt);
-// CAMERA WITH OBSTACLE CHECKING.
+
 const focus=vehicle?vehicle.position:avatar.position;
-updateCamera(focus);
+updateCamera(focus,dt);
 
 renderer.render(scene,camera);
 }
